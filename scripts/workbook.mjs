@@ -62,7 +62,8 @@ function worksheet(name, title, caption, tableName, headings, widths, rows, body
 function nominal(word) {
   if (!word.gender) return word.el;
   const row = word.forms.find((row) => row[0] === "declension" && row[3] === "nominative");
-  return row?.[4][0] || row?.[4][1] || ({feminine: "η", masculine: "ο", neuter: "το"}[word.gender] + " " + word.el);
+  const article = word.article || {feminine: "η", masculine: "ο", neuter: "το"}[word.gender];
+  return row?.[4][0] || row?.[4][1] || (article + " " + word.el);
 }
 
 const ordered = [...words].sort((a, b) => (a.ranks.A2 || a2 + a.ranks.B1) - (b.ranks.A2 || a2 + b.ranks.B1));
@@ -73,25 +74,25 @@ const wordRows = ordered.map((word) => {
     word.ranks.A2 || null, word.ranks.B1 || null, a.exams, b.exams, a.samples, b.samples,
     a.legacy, b.legacy, a.count, b.count, a.variants.join(", "), b.variants.join(", "),
     word.klik, word.translation === "machine" ? "С автоматическим переводом" : "Словарный / редакторский",
-    word.id];
+    word.origin || "", word.zipf ?? null, word.aliases?.join(" · ") || "", word.id];
 });
 worksheet("Слова", "Частотный словарь · A2 и B1", summary, "GreekWords",
   ["Греческий", "Русский", "English", "Часть речи", "Тема", "Род", "Место A2", "Место B1",
     "Экз. A2", "Экз. B1", "Образцы A2", "Образцы B1", "Кипр A2", "Кипр B1", "Вхождений A2", "Вхождений B1",
-    "Варианты A2", "Варианты B1", "KLIK", "Перевод", "ID"],
-  [24, 37, 37, 17, 18, 13, 11, 11, 10, 10, 12, 12, 10, 10, 12, 12, 43, 43, 10, 25, 21], wordRows, 30);
+    "Варианты A2", "Варианты B1", "KLIK", "Перевод", "Учебный источник", "Zipf (общ.)", "Формы и варианты", "ID"],
+  [24, 37, 37, 17, 18, 13, 11, 11, 10, 10, 12, 12, 10, 10, 12, 12, 43, 43, 10, 25, 16, 13, 28, 21], wordRows, 32);
 
 for (const level of ["A2", "B1"]) {
   const rows = words.filter((word) => word.ranks[level]).sort((a, b) => a.ranks[level] - b.ranks[level]);
-  worksheet(level, "Список " + level + " по частотности", `Слов в списке · ${rows.length}   |   Общих для A2 и B1 · ${shared}`,
+  worksheet(level, "Список для изучения · " + level, `Слов в списке · ${rows.length}   |   Общих для A2 и B1 · ${shared}`,
     "List" + level, ["Ранг", "Греческий", "Русский", "English", "Часть речи", "Тема", "Экзамены ΚΕΓ",
-      "Образцы ΚΕΓ", "Историч. Кипр", "Вхождений", "Варианты", "Также на уровне", "ID"],
-    [10, 24, 37, 37, 18, 20, 13, 13, 15, 13, 45, 16, 21],
+      "Образцы ΚΕΓ", "Историч. Кипр", "Вхождений", "Варианты", "Также на уровне", "Учебный источник", "ID"],
+    [10, 24, 37, 37, 18, 20, 13, 13, 15, 13, 45, 16, 16, 21],
     rows.map((word) => {
       const evidence = word.freq[level];
       return [word.ranks[level], nominal(word), word.ru, word.en, t(word.pos), t(word.topic),
         evidence.exams, evidence.samples, evidence.legacy, evidence.count, evidence.variants.join(", "),
-        Object.keys(word.ranks).find((value) => value !== level) || "", word.id];
+        Object.keys(word.ranks).find((value) => value !== level) || "", word.origin || "", word.id];
     }), 30);
 }
 
@@ -142,6 +143,10 @@ const sources = [
   ["UCY", "A2 / B1", "Университет Кипра", "Структура", "Источник для калибровки упражнений; вне подсчёта частот", null, null, null, null, null,
     "https://www.ucy.ac.cy/mogr/certification-exams/general-information/"],
   ["KLIK", "A1–B1", "ΚΛΙΚ", "Словарь", "Локальный Klik glossary A1-B1.xlsx; ориентир по уровню", null, null, null, null, null, ""],
+  ["Milas", "A2 / B1", "Milas Ellinika", "Учебный PDF", "1000_самых_популярных_слов_из_бота_Milas_Ellinka.pdf. Переводы и значения сверены", null, null, null, null, null,
+    "https://t.me/milasellinika_bot"],
+  ["wordfreq", "A2 / B1", "wordfreq", "Общая частотность", "Zipf для словоформ современного греческого из смешанного корпуса; не входит в экзаменационные частоты", null, null, null, null, null,
+    "https://github.com/rspeer/wordfreq"],
   ["Wiktionary-EN", "—", "Wiktionary / Kaikki", "Словарь", "Значения, род и формы; см. атрибуцию в методике", null, null, null, null, null,
     "https://kaikki.org/dictionary/Greek/"],
   ["Wiktionary-EL", "—", "Βικιλεξικό / Kaikki", "Словарь", "Греческие парадигмы и переводы", null, null, null, null, null,

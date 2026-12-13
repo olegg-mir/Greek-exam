@@ -65,17 +65,18 @@ def main():
     phrases = json.loads((ROOT / "docs/data/phrases.json").read_bytes())
     data = {x["id"]: x for x in dataset}
     file = openpyxl.load_workbook(BOOK, read_only=False, data_only=True)
-    all_words = list(file["Слова"].iter_rows(min_row=6, min_col=2, max_col=22, values_only=True))
+    all_words = list(file["Слова"].iter_rows(min_row=6, min_col=2, max_col=25, values_only=True))
     assert len(all_words) == len(data), (len(all_words), len(data))
     for row in all_words:
         record = data[row[-1]]
         assert row[1:3] == (record["ru"], record["en"])
+        assert row[20] == record.get("origin")
         for i, level in enumerate(("A2", "B1")):
             assert row[6 + i] == record["ranks"].get(level)
             assert row[8 + i] == record["freq"][level]["exams"]
     for level in ("A2", "B1"):
-        level_rows = list(file[level].iter_rows(min_row=6, min_col=2, max_col=14, values_only=True))
-        assert len(level_rows) == 1250
+        level_rows = list(file[level].iter_rows(min_row=6, min_col=2, max_col=15, values_only=True))
+        assert len(level_rows) == sum(level in record["ranks"] for record in data.values())
         for index, row in enumerate(level_rows, 1):
             assert row[0] == index == data[row[-1]]["ranks"][level]
     assert file["Формы"].max_row == 5 + sum(len(x["forms"]) for x in dataset)
@@ -99,7 +100,7 @@ def main():
         assert file["Источники"][address].hyperlink.target == url
     file.close()
     shutil.copyfile(BOOK, ROOT / "docs/greek-exam-vocabulary.xlsx")
-    print("Excel verified:", len(data), "cards, 1250 for each level,", len(phrases), "phrases and",
+    print("Excel verified:", len(data), "cards,", len(phrases), "phrases and",
           len(sources), "native links.")
 
 

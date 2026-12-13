@@ -23,7 +23,8 @@ Open the published app once while online to save the cards, phrases and exercise
 3. With `openpyxl`, spaCy and its `el_core_news_sm` model, run `python scripts/lexicon.py`. Cache the English- and Greek-Wiktionary Modern Greek Kaikki exports as `.cache/en-wiki-el.jsonl.gz` and `.cache/el-wiki-el.jsonl.gz`.
 4. With CTranslate2 and SentencePiece, run `python scripts/release_data.py`. Unzip the Argos 1.9 `el_en` and `en_ru` models under `.cache/mt/`.
 5. To update the phrase catalogue independently, run `python scripts/release_data.py --phrases-only`. To apply revised word examples and glosses to the released word list, run `python scripts/release_data.py --review-words-only`.
-6. With the Codex spreadsheet runtime available to Node.js, run `node scripts/workbook.mjs`. Update the cache release in `docs/sw.js` when shipping changes.
+6. With `wordfreq` and `openpyxl` installed alongside the dependencies above, run `python scripts/supplement.py` to apply the Milas and KLIK additions. Their source and general-use Zipf scores are recorded separately from exam counts.
+7. With the Codex spreadsheet runtime available to Node.js, run `node scripts/workbook.mjs`. Update the cache release in `docs/sw.js` when shipping changes.
 
 The public dataset includes lexical material adapted from Wiktionary under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See the methodology for attribution and limits. Original PDFs, textbooks, extracted exam passages, and exam recordings remain with the local source corpus.
 

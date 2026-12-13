@@ -1,5 +1,5 @@
 const prefix = "greek-exam-" + new URL(self.registration.scope).pathname + "-";
-const release = prefix + "2026-12-14-1";
+const release = prefix + "2026-12-14-2";
 const files = [
   "./", "./index.html", "./style.css", "./app.js", "./labels.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./method.html",

@@ -10,7 +10,6 @@ import re
 import unicodedata
 
 import openpyxl
-import spacy
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -233,6 +232,8 @@ def tokenize(segments):
     store = CACHE / "tokens.json"
     if store.exists():
         return json.loads(store.read_bytes())
+    import spacy
+
     model = spacy.load("el_core_news_sm", exclude=["ner"])
     result = []
     for doc in model.pipe((seg["text"] for seg in segments), batch_size=48):
@@ -417,7 +418,7 @@ def declension(entries, pos, gender):
     return [[*k, values] for k, values in groups.items()]
 
 
-def conjugation(entries, word):
+def conjugation(entries, word, editorial_forms=None):
     paradigms = {}
     extras = []
     for speech, tags, source in form_values(entries):
@@ -470,6 +471,8 @@ def conjugation(entries, word):
             name: [part if part != "—" else "" for part in values.split()]
             for name, values in MANUAL_VERBS[word].items()
         })
+    for voice, forms in (editorial_forms or {}).items():
+        paradigms.setdefault(voice, {}).update(forms)
     for voice, forms in paradigms.items():
         for basic, derived in (("present", (("futureContinuous", "θα"), ("subjContinuous", "να"))),
                                ("dependent", (("futureSimple", "θα"), ("subjSimple", "να")))):
@@ -581,9 +584,11 @@ def main():
             return -historical, -samples, -totals[level, k], fold(k[0]), k[1]
         candidates = [key for lv, key in totals if lv == level and
                       (any(x.startswith("KEG") for x in sources[level, key]) or fold(key[0]) in klik)]
-        selected = sorted(candidates, key=rank)[:1250]
+        # Build the starting exam deck. Supplemental vocabulary is added afterwards.
+        starting_size = 1250
+        selected = sorted(candidates, key=rank)[:starting_size]
         # When OCR and reference corpus do not cover the target, prefer level-tagged KLIK headwords.
-        if len(selected) < 1250:
+        if len(selected) < starting_size:
             visited = set(selected)
             for key, lv in sorted(klik.items(), key=lambda p: (p[1] != level, p[0])):
                 if level == "A2" and lv == "B1":
@@ -592,7 +597,7 @@ def main():
                 if d and (d["word"], d["pos"]) not in visited:
                     visited.add((d["word"], d["pos"]))
                     selected.append((d["word"], d["pos"]))
-                if len(selected) == 1250:
+                if len(selected) == starting_size:
                     break
         for i, key in enumerate(selected, 1):
             membership[key][level] = i

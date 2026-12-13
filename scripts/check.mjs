@@ -33,15 +33,23 @@ const localAddress = `http://127.0.0.1:${server.address().port}/Greek-exam/`;
 const address = process.env.GREEK_EXAM_TEST_URL || localAddress;
 const load = async (name) => JSON.parse(await readFile(`docs/data/${name}.json`, "utf8"));
 const [words, phrases, practice, coverage] = await Promise.all(["words", "phrases", "practice", "coverage"].map(load));
+const ranksByLevel = {};
 for (const level of ["A2", "B1"]) {
   const ranked = words.map((w) => w.ranks[level]).filter(Boolean).toSorted((a, b) => a - b);
-  assert.equal(ranked.length, 1250);
+  assert(ranked.length > 1500);
+  ranksByLevel[level] = ranked.length;
   ranked.forEach((rank, index) => assert.equal(rank, index + 1));
 }
 assert.equal(new Set(words.map((w) => w.id)).size, words.length);
+assert(words.filter((word) => word.origin === "Milas").length >= 242);
+assert(words.some((word) => word.origin === "KLIK" && word.ranks.B1 && !word.ranks.A2));
+assert.equal(words.find((word) => word.el === "θείος" && word.pos === "noun").en, "uncle");
+assert.equal(words.find((word) => word.el === "θείος" && word.pos === "adj").en, "divine");
+for (const lemma of ["αγόρι", "ψάρι"]) assert.equal(words.find((word) => word.el === lemma).article, "το");
 const traced = new Set(coverage.map((file) => file.variant));
 assert.equal(new Set(phrases.map((phrase) => phrase.id)).size, phrases.length);
-assert(phrases.length >= 160);
+assert(phrases.length >= 174);
+assert(phrases.some((phrase) => phrase.el === "Δίνω εξετάσεις"));
 for (const {id, example} of phrases) {
   assert.match(example.el, /\p{Script=Greek}/u, id);
   assert.match(example.ru, /[а-яё]/i, id);
@@ -102,12 +110,16 @@ try {
   await page.locator(".form-section summary").first().click();
   assert(await page.locator(".form-table").first().isVisible());
   await page.locator("#known").click();
-  assert.equal(await page.locator(".progress-number").innerText(), "1 / 1 250");
+  assert.equal(await page.locator(".progress-number").innerText(), "1 / " + ranksByLevel.A2.toLocaleString("ru"));
   await page.reload();
   await page.locator(".flash-action").waitFor();
   assert.notEqual(await page.locator(".headword").innerText(), firstWord);
   await page.locator("#language").click();
   assert.equal(await page.locator("#study-title").innerText(), "Study words");
+  await page.locator("#mode").selectOption("milas");
+  await page.locator(".flash-action").click();
+  assert(await page.locator("#card-details").getByText("From the Milas Ellinika list").isVisible());
+  await page.locator("#mode").selectOption("");
   await page.locator("#part").selectOption("verb");
   assert.equal(await page.locator(".flash-part").innerText(), "Verb");
   await page.locator(".levels button").filter({hasText: "New B1 only"}).click();

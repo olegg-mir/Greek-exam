@@ -3,7 +3,8 @@ import {label, levelOptions, personLabels, themeIds} from "./labels.js";
 const $ = (id) => document.getElementById(id);
 const storageKey = "greek-exam-v1:" + new URL("./", location.href).pathname;
 const allowedLevels = new Set(levelOptions.map(([value]) => value));
-const modeOptions = [["", "all"], ["unseen", "unseen"], ["review", "reviewMode"], ["known", "knownMode"]];
+const modeOptions = [["", "all"], ["unseen", "unseen"], ["review", "reviewMode"], ["known", "knownMode"],
+  ["milas", "milasDeck"], ["klik", "klikDeck"]];
 const appearanceOptions = [["system", "themeSystem"], ["light", "themeLight"], ["dark", "themeDark"]];
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const pages = ["cards", "phrases", "practice", "settings"];
@@ -138,7 +139,7 @@ function rank(word) {
 }
 
 function head(word) {
-  const article = {masculine: "ο", feminine: "η", neuter: "το"}[word.gender];
+  const article = word.article || {masculine: "ο", feminine: "η", neuter: "το"}[word.gender];
   if (!article) return word.el;
   const nominal = word.forms.find((f) => f[0] === "declension" && f[3] === "nominative");
   return nominal?.[4][0] || nominal?.[4][1] || article + " " + word.el;
@@ -157,6 +158,8 @@ function renderStudy(direction) {
     (!state.part || state.part === w.pos) && (!state.topic || state.topic === w.topic));
   ordered = pool.filter((w) => {
     const mark = state.marks[w.id]?.status;
+    if (state.mode === "milas") return w.origin === "Milas";
+    if (state.mode === "klik") return w.origin === "KLIK";
     return !state.mode || (state.mode === "unseen" ? !mark : mark === state.mode);
   }).sort((a, b) => rank(a) - rank(b) || a.el.localeCompare(b.el, "el") || a.id.localeCompare(b.id));
   let index = ordered.findIndex((w) => w.id === state.current);
@@ -232,6 +235,12 @@ function renderDetails() {
   alt.lang = other();
   wordsBox.append(meaning, alt);
   if (active.translation === "machine") wordsBox.append(node("p", "hint", t("machine")));
+  if (active.origin) wordsBox.append(node("p", "hint", t(active.origin === "Milas" ? "milasDeck" : "klikDeck")));
+  if (active.aliases?.length) {
+    const variants = node("p", "hint", t("wordVariants") + " ");
+    variants.append(greek("span", active.aliases.join(" · ")));
+    wordsBox.append(variants);
+  }
   panel.append(wordsBox);
   if (active.example) {
     const box = node("div", "example");
@@ -245,7 +254,7 @@ function renderDetails() {
     grammar.append(node("p", "hint", t("formNote")));
     appendForms(grammar, active.forms);
   } else {
-    grammar.append(node("p", "hint", t(["adv", "prep", "conj", "particle", "intj"].includes(active.pos)
+    grammar.append(node("p", "hint", t(active.invariable || ["adv", "prep", "conj", "particle", "intj"].includes(active.pos)
       ? "invariable" : "formMissing")));
   }
   const sources = node("details", "form-section");
