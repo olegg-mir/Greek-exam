@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172945">
   <meta name="description" content="Modern Greek A2 and B1 flashcards, phrases and exam practice for Cyprus.">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -99,6 +100,7 @@
         <section class="panel"><h2 data-text="studyTitle">Учить слова</h2>
           <label><span data-text="interfaceLanguage">Язык интерфейса</span><select id="settings-language"><option value="ru">Русский</option><option value="en">English</option></select></label>
           <label><span data-text="level">Уровень</span><select id="settings-level"></select></label>
+          <label><span data-text="theme">Тема оформления</span><select id="settings-theme"></select></label>
         </section>
         <section class="panel"><h2 data-text="progressTitle">Мой прогресс</h2><p data-text="storageNote">Прогресс хранится на этом устройстве. Скачайте резервную копию для переноса.</p>
           <div class="settings-actions">
@@ -109,11 +111,6 @@
         </section>
         <section class="panel"><h2 data-text="install">Установка</h2><p data-text="installNote">Откройте меню браузера и выберите установку или добавление на главный экран.</p>
           <button class="button button-primary" id="install" data-text="install" hidden>Установить</button>
-        </section>
-        <section class="panel"><h2 data-text="audioOfflineTitle">Озвучка офлайн</h2>
-          <p data-text="audioOfflineNote">Скачайте всю озвучку один раз в том приложении, где собираетесь заниматься без интернета.</p>
-          <button type="button" class="button button-outline" id="offline-audio" data-text="audioOfflineDownload" disabled>Скачать озвучку</button>
-          <p id="offline-audio-status" aria-live="polite"></p>
         </section>
         <section class="panel"><h2 data-text="sources">Источники</h2><p id="coverage-summary"></p>
           <a class="text-link" href="./method.html" data-text="method">Методика и источники</a>

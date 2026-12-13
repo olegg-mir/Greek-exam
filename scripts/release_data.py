@@ -1,5 +1,6 @@
 """Assemble the bilingual dictionary and phrase catalogue for the site and workbook."""
 
+import argparse
 import collections
 import hashlib
 import json
@@ -191,6 +192,14 @@ def normal(text):
 
 def phrases(segments):
     items = []
+    examples = {}
+    for line in (ROOT / "scripts" / "phrase_examples.tsv").read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        key, el, ru, en = line.split("|")
+        if key in examples or not all((el, ru, en)):
+            raise ValueError(f"Duplicate or incomplete example for {key!r}")
+        examples[key] = dict(el=el, ru=ru, en=en)
     variants = [(s["level"], s["variant"], s["kind"], f" {normal(s['text'])} ") for s in segments]
     for line in (ROOT / "scripts" / "phrases.tsv").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
@@ -204,14 +213,24 @@ def phrases(segments):
                 hit[lv].add(variant)
         identifier = "p-" + hashlib.sha1(el.encode()).hexdigest()[:14]
         items.append(dict(id=identifier, level=level, group=group, register=register,
-                          el=el, ru=ru, en=en, freq={k: sorted(v) for k, v in hit.items()}))
+                          el=el, ru=ru, en=en, example=examples.pop(el), freq={k: sorted(v) for k, v in hit.items()}))
+    if examples:
+        raise ValueError(f"Examples without matching phrases: {', '.join(examples)}")
     return items
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phrases-only", action="store_true", help="Update the phrase catalogue without regenerating the words")
+    args = parser.parse_args()
     SITE.mkdir(parents=True, exist_ok=True)
-    words = json.loads((CACHE / "words.json").read_bytes())
     segments = json.loads((CACHE / "corpus.json").read_bytes())
+    expressions = phrases(segments)
+    (SITE / "phrases.json").write_text(json.dumps(expressions, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if args.phrases_only:
+        print("Phrases with bilingual examples:", len(expressions), flush=True)
+        return
+    words = json.loads((CACHE / "words.json").read_bytes())
     for word in words:
         if word["pos"] == "article":
             for row in word["forms"]:
@@ -240,8 +259,6 @@ def main():
             word["example"].update(en=f"We find the word “{word['el']}” in the text.",
                                    ru=f"В тексте встречается слово «{word['el']}».")
     (SITE / "words.json").write_text(json.dumps(words, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    expressions = phrases(segments)
-    (SITE / "phrases.json").write_text(json.dumps(expressions, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     coverage = json.loads((CACHE / "coverage.json").read_bytes())
     (SITE / "coverage.json").write_text(json.dumps(coverage, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("Source cards", len(words), "phrases", len(expressions), "usage examples", len(ordinary), flush=True)

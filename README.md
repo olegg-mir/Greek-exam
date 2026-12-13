@@ -14,7 +14,7 @@ python -m http.server 8765 --directory docs
 
 Open [localhost:8765](http://localhost:8765/). The service worker requires HTTPS or localhost. Progress is local to the browser. The Settings page can export and import a progress file.
 
-Open the published app once while online to save the cards. For offline pronunciation, choose **Settings → Download recordings** in the browser or installed app that you plan to use.
+Open the published app once while online to save the cards, phrases and exercises for offline use. Choose a light or dark appearance in Settings, or follow your device preference. Phrase examples include Russian and English translations, and practice exercises have a Russian translation you can reveal when needed.
 
 ## Updating the vocabulary
 
@@ -22,7 +22,7 @@ Open the published app once while online to save the cards. For offline pronunci
 2. With Python packages `pymupdf`, `pillow` and `tesserocr`, run `python scripts/corpus.py --tessdata PATH`. Use the Tesseract modern Greek `ell.traineddata`.
 3. With `openpyxl`, spaCy and its `el_core_news_sm` model, run `python scripts/lexicon.py`. Cache the English- and Greek-Wiktionary Modern Greek Kaikki exports as `.cache/en-wiki-el.jsonl.gz` and `.cache/el-wiki-el.jsonl.gz`.
 4. With CTranslate2 and SentencePiece, run `python scripts/release_data.py`. Unzip the Argos 1.9 `el_en` and `en_ru` models under `.cache/mt/`.
-5. Run `python scripts/audio.py` with `espeakng-loader` and `lameenc` to generate the Greek pronunciation packs.
+5. To update only the phrase examples from `scripts/phrase_examples.tsv`, run `python scripts/release_data.py --phrases-only`.
 6. With the Codex spreadsheet runtime available to Node.js, run `node scripts/workbook.mjs`. Update the cache release in `docs/sw.js` when shipping changes.
 
 The public dataset includes lexical material adapted from Wiktionary under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See the methodology for attribution and limits. Original PDFs, textbooks, extracted exam passages, and exam recordings remain with the local source corpus.

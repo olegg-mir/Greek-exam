@@ -1,20 +1,20 @@
 import {label, levelOptions, personLabels, themeIds} from "./labels.js";
-import {audioCatalog, audioClip, downloadAudio, downloadedAudioCount} from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
 const storageKey = "greek-exam-v1:" + new URL("./", location.href).pathname;
 const allowedLevels = new Set(levelOptions.map(([value]) => value));
 const modeOptions = [["", "all"], ["unseen", "unseen"], ["review", "reviewMode"], ["known", "knownMode"]];
+const appearanceOptions = [["system", "themeSystem"], ["light", "themeLight"], ["dark", "themeDark"]];
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const pages = ["cards", "phrases", "practice", "settings"];
-const defaults = {language: "ru", level: "A2", part: "", topic: "", mode: "", current: "", marks: {}};
+const defaults = {language: "ru", theme: "system", level: "A2", part: "", topic: "", mode: "", current: "", marks: {}};
 const state = readState();
 const t = (id) => label(state.language, id);
 const fmt = (n) => n.toLocaleString(state.language);
 const tr = (value) => value?.[state.language] || value?.en || "";
 const other = () => state.language === "ru" ? "en" : "ru";
-let words = [], phrases = [], practice = [], coverage = [], audio;
-let ordered = [], active, expanded = false, installPrompt, audioContext, playing, timer, audioRequest = 0;
-let audioDownloadActive = false;
+let words = [], phrases = [], practice = [], coverage = [];
+let ordered = [], active, expanded = false, installPrompt, timer;
 let hasLoaded = false;
 
 function readState() {
@@ -22,6 +22,7 @@ function readState() {
     const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
     if (!saved) return {...defaults, marks: {}};
     return {...defaults, ...saved, language: saved.language === "en" ? "en" : "ru",
+      theme: appearanceOptions.some(([value]) => value === saved.theme) ? saved.theme : defaults.theme,
       level: allowedLevels.has(saved.level) ? saved.level : "A2", marks: validMarks(saved.marks)};
   } catch {
     return {...defaults, marks: {}};
@@ -53,6 +54,23 @@ function greek(tag, value) {
   const element = node(tag, "greek", value);
   element.lang = "el";
   return element;
+}
+
+function translationParagraph(text, language, className = "") {
+  const paragraph = node("p", className, text);
+  paragraph.lang = language;
+  return paragraph;
+}
+
+function exampleText(example) {
+  return [greek("p", example.el), translationParagraph(tr(example), state.language),
+    translationParagraph(example[other()], other(), "secondary-translation")];
+}
+
+function applyTheme() {
+  const dark = state.theme === "dark" || (state.theme === "system" && systemDark.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#1b2635" : "#f5f6f7";
 }
 
 function notify(text) {
@@ -90,6 +108,7 @@ function updateOptions() {
   options($("topic"), [["", "all"], ...themeIds.map((p) => [p, p])], state.topic);
   options($("mode"), modeOptions, state.mode);
   options($("settings-level"), levelOptions, state.level);
+  options($("settings-theme"), appearanceOptions, state.theme);
   const items = levelOptions.filter(([value]) => value === "A2" || value === "B1");
   for (const id of ["phrase-level", "practice-level"]) options($(id), [["", "all"], ...items]);
   options($("phrase-group"), [["", "all"], ...[...new Set(phrases.map((p) => p.group))].map((p) => [p, p])]);
@@ -98,14 +117,12 @@ function updateOptions() {
 }
 
 function openPage() {
-  stopSpeech();
   const current = pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cards";
   for (const page of pages) $(page).hidden = page !== current;
   for (const link of document.querySelectorAll("[data-page]")) {
     if (link.dataset.page === current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (current === "settings") void refreshOfflineAudio();
 }
 
 function inLevel(word, level) {
@@ -125,57 +142,6 @@ function head(word) {
   if (!article) return word.el;
   const nominal = word.forms.find((f) => f[0] === "declension" && f[3] === "nominative");
   return nominal?.[4][0] || nominal?.[4][1] || article + " " + word.el;
-}
-
-function soundButton(item, speaking) {
-  const button = node("button", "sound");
-  button.type = "button";
-  button.setAttribute("aria-label", t("pronunciation"));
-  button.title = t("pronunciation");
-  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>';
-  button.addEventListener("click", () => { void speak(item.id, speaking); });
-  return button;
-}
-
-function stopSpeech() {
-  audioRequest++;
-  if (playing) {
-    playing.stop();
-    playing = undefined;
-  }
-  globalThis.speechSynthesis?.cancel();
-  return audioRequest;
-}
-
-async function speak(id, fallback) {
-  const request = stopSpeech();
-  try {
-    audioContext ??= new (globalThis.AudioContext || globalThis.webkitAudioContext)();
-    await audioContext.resume();
-    const bytes = await audioClip(audio, id, fallback);
-    const decoded = await audioContext.decodeAudioData(bytes);
-    if (request !== audioRequest) return;
-    const source = audioContext.createBufferSource();
-    source.buffer = decoded;
-    source.connect(audioContext.destination);
-    source.onended = () => { if (playing === source) playing = undefined; };
-    source.start(0);
-    playing = source;
-  } catch {
-    if (request !== audioRequest) return;
-    const synth = globalThis.speechSynthesis;
-    const voice = synth?.getVoices().find((item) => item.lang.toLowerCase().startsWith("el"));
-    if (!voice) {
-      notify(t("noAudio"));
-      return;
-    }
-    const line = new SpeechSynthesisUtterance(fallback);
-    line.voice = voice;
-    line.lang = "el-GR";
-    line.rate = .9;
-    line.onerror = () => { if (request === audioRequest) notify(t("noAudio")); };
-    synth.speak(line);
-  }
 }
 
 function renderStudy(direction) {
@@ -222,7 +188,7 @@ function renderStudy(direction) {
       hint.textContent = expanded ? t("conceal") : t("reveal");
       renderDetails();
     });
-    card.append(action, soundButton(active, head(active)));
+    card.append(action);
     $("flashcard").append(card);
     renderDetails();
   } else {
@@ -275,7 +241,7 @@ function renderDetails() {
   if (active.example) {
     const box = node("div", "example");
     box.append(node("h3", "", t(active.example.type === "citation" ? "example_citation" : "example")),
-      greek("p", active.example.el), node("p", "subtle", tr(active.example)));
+      ...exampleText(active.example));
     panel.append(box);
   }
   const grammar = node("details", "form-section");
@@ -343,7 +309,6 @@ function appendForms(target, forms) {
 }
 
 function changeCards(direction) {
-  stopSpeech();
   expanded = false;
   renderStudy(direction);
   save();
@@ -387,13 +352,12 @@ function renderPhrases() {
     const card = node("article", "panel phrase-item");
     const meta = node("div", "item-meta");
     meta.append(node("span", "badge", phrase.level), node("span", "hint", t(phrase.group) + " · " + t(phrase.register)));
-    const title = node("div", "phrase-head");
-    title.append(greek("h2", phrase.el), soundButton(phrase, phrase.el));
-    const otherTranslation = node("p", "secondary-translation", phrase[other()]);
-    otherTranslation.lang = other();
-    const count = Object.values(phrase.freq).flat().length;
-    card.append(meta, title, node("p", "", tr(phrase)), otherTranslation,
-      node("p", "hint", count ? t("evidence") + " · " + Object.values(phrase.freq).flat().join(", ") : t("phraseTemplate")));
+    const example = node("details", "phrase-example");
+    const content = node("div", "example");
+    content.append(...exampleText(phrase.example));
+    example.append(node("summary", "", t("showExample")), content);
+    card.append(meta, greek("h2", phrase.el), translationParagraph(tr(phrase), state.language),
+      translationParagraph(phrase[other()], other(), "secondary-translation"), example);
     return card;
   });
   $("phrase-list").replaceChildren(...items);
@@ -406,12 +370,9 @@ function renderPractice() {
     const card = node("article", "panel exercise");
     const meta = node("div", "item-meta");
     meta.append(node("span", "badge", item.level), node("span", "hint", t(item.skill)));
-    card.append(meta, node("h2", "", tr(item.title)), node("p", "", tr(item.task)));
-    if (item.skill === "listening") {
-      const transcript = node("details");
-      transcript.append(node("summary", "", t("script")), greek("p", item.el));
-      card.append(soundButton(item, item.el), transcript);
-    } else card.append(greek("p", item.el));
+    const translation = node("details", "exercise-translation");
+    translation.append(node("summary", "", t("practiceTranslation")), translationParagraph(item.ru, "ru"));
+    card.append(meta, node("h2", "", tr(item.title)), node("p", "", tr(item.task)), greek("p", item.el), translation);
     const answer = node("details");
     const list = node("ul");
     list.append(...item.check[state.language].map((text) => node("li", "", text)));
@@ -448,37 +409,6 @@ function renderSettings() {
   $("coverage-summary").textContent = state.language === "ru"
     ? fmt(practiceSets) + " комплектов · " + fmt(pages) + " страниц"
     : fmt(practiceSets) + " exam sets · " + fmt(pages) + " pages";
-  void refreshOfflineAudio();
-}
-
-async function refreshOfflineAudio() {
-  if (!audio || audioDownloadActive) return;
-  const total = Object.keys(audio.packs).length;
-  const count = await downloadedAudioCount(audio).catch(() => 0);
-  if (audioDownloadActive) return;
-  $("offline-audio").disabled = count === total;
-  $("offline-audio-status").textContent = count === total ? t("audioOfflineReady") : "";
-}
-
-async function saveOfflineAudio() {
-  if (!audio || audioDownloadActive) return;
-  audioDownloadActive = true;
-  const button = $("offline-audio");
-  button.disabled = true;
-  $("offline-audio-status").textContent = t("audioOfflineDownloading");
-  // The download was started by a user gesture. Persistence may be denied.
-  navigator.storage?.persist?.().catch(() => {});
-  try {
-    await downloadAudio(audio, (count, total) => {
-      $("offline-audio-status").textContent = t("audioOfflineDownloading") + " " + fmt(count) + "/" + fmt(total);
-    });
-    $("offline-audio-status").textContent = t("audioOfflineReady");
-  } catch {
-    $("offline-audio-status").textContent = t("audioOfflineError");
-    button.disabled = false;
-  } finally {
-    audioDownloadActive = false;
-  }
 }
 
 function downloadBackup() {
@@ -517,7 +447,6 @@ async function get(path, type = "json") {
 }
 
 window.addEventListener("hashchange", openPage);
-document.addEventListener("visibilitychange", () => { if (document.hidden) stopSpeech(); });
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;
@@ -532,6 +461,12 @@ $("install").addEventListener("click", async () => {
 $("language").addEventListener("click", () => setLanguage(other()));
 $("settings-language").addEventListener("change", (event) => setLanguage(event.target.value));
 $("settings-level").addEventListener("change", (event) => setLevel(event.target.value));
+systemDark.addEventListener("change", applyTheme);
+$("settings-theme").addEventListener("change", (event) => {
+  state.theme = event.target.value;
+  applyTheme();
+  save();
+});
 for (const id of ["part", "topic", "mode"]) {
   $(id).addEventListener("change", (event) => {
     state[id] = event.target.value;
@@ -548,14 +483,12 @@ $("review").addEventListener("click", () => mark("review"));
 $("export").addEventListener("click", downloadBackup);
 $("import").addEventListener("click", () => $("backup-file").click());
 $("backup-file").addEventListener("change", (event) => { void importBackup(event.target.files[0]); });
-$("offline-audio").addEventListener("click", () => { void saveOfflineAudio(); });
+applyTheme();
 openPage();
 updateLocale();
 try {
-  [words, phrases, practice, coverage, audio] = await Promise.all([
-    ...["words", "phrases", "practice", "coverage"].map((name) => get("./data/" + name + ".json")),
-    audioCatalog().catch(() => undefined),
-  ]);
+  [words, phrases, practice, coverage] = await Promise.all(
+    ["words", "phrases", "practice", "coverage"].map((name) => get("./data/" + name + ".json")));
   hasLoaded = true;
   updateLocale();
   if ("serviceWorker" in navigator) {

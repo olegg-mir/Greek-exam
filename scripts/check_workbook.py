@@ -80,6 +80,10 @@ def main():
             assert row[0] == index == data[row[-1]]["ranks"][level]
     assert file["Формы"].max_row == 5 + sum(len(x["forms"]) for x in dataset)
     assert file["Фразы"].max_row == 5 + len(phrases)
+    phrases_by_id = {phrase["id"]: phrase for phrase in phrases}
+    for row in file["Фразы"].iter_rows(min_row=6, min_col=10, max_col=13, values_only=True):
+        example = phrases_by_id[row[-1]]["example"]
+        assert row[:3] == (example["el"], example["ru"], example["en"])
     assert file["Примеры"].max_row == 5 + len(data)
     assert all(sheet.freeze_panes == "A6" and sheet.tables for sheet in file)
     sources = {c.coordinate: c.value for c in file["Источники"]["L"] if isinstance(c.value, str) and

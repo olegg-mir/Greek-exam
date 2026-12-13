@@ -118,12 +118,14 @@ worksheet("Формы", "Спряжение и склонение", "Пуста�
   formRows, 25);
 
 worksheet("Фразы", "Фразы для писем, объявлений и разговора", `Фраз в каталоге · ${phrases.length}`,
-  "GreekPhrases", ["Греческий", "Русский", "English", "Уровень", "Ситуация", "Регистр", "Свидетельство", "К-во вариантов", "ID"],
-  [54, 53, 53, 11, 23, 16, 44, 13, 21], phrases.map((phrase) => {
+  "GreekPhrases", ["Греческий", "Русский", "English", "Уровень", "Ситуация", "Регистр", "Свидетельство",
+    "К-во вариантов", "Греческий пример", "Русский перевод примера", "English example translation", "ID"],
+  [54, 53, 53, 11, 23, 16, 44, 13, 59, 61, 58, 21], phrases.map((phrase) => {
     const variants = Object.values(phrase.freq).flat();
     return [phrase.el, phrase.ru, phrase.en, phrase.level, t(phrase.group), t(phrase.register),
-      variants.length ? variants.join(", ") : t("phraseTemplate"), variants.length, phrase.id];
-  }), 34);
+      variants.length ? variants.join(", ") : "Учебный шаблон", variants.length,
+      phrase.example.el, phrase.example.ru, phrase.example.en, phrase.id];
+  }), 46);
 
 worksheet("Примеры", "Примеры на греческом с переводами", "Для примеров по шаблону и авторских фраз перевод проверялся выборочно.",
   "GreekExamples", ["Лемма", "Греческий пример", "Русский перевод", "English translation", "Тип", "ID"],
