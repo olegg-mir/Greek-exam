@@ -1,0 +1,6 @@
+.cache/
+__pycache__/
+node_modules/
+Greek exam/
+/*.xlsx
+/*.inspect.ndjson

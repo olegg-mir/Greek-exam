@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172945">
+  <meta name="description" content="Modern Greek A2 and B1 flashcards, phrases and exam practice for Cyprus.">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>Greek exam · A2 &amp; B1</title>
+</head>
+<body>
+  <a class="skip" href="#main" data-text="skip">К содержанию</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#cards" aria-label="Greek exam">
+        <span class="brand-mark" lang="el">Γ</span>
+        <span>Greek exam<small data-text="brandLabel">Греческий для Кипра</small></span>
+      </a>
+      <nav class="tabs" aria-label="Разделы">
+        <a href="#cards" data-page="cards" data-text="cards">Карточки</a>
+        <a href="#phrases" data-page="phrases" data-text="phrases">Фразы</a>
+        <a href="#practice" data-page="practice" data-text="practice">Практика</a>
+        <a href="#settings" data-page="settings" data-text="settings">Настройки</a>
+      </nav>
+      <button type="button" class="language-switch" id="language" aria-label="Switch to English">EN</button>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section class="view" id="cards" aria-labelledby="study-title">
+      <div class="study-layout">
+        <div class="study-main">
+          <div class="page-title">
+            <h1 id="study-title" data-text="studyTitle">Учить слова</h1>
+            <p data-text="studySubtitle">Слова из экзаменационных заданий A2 и B1.</p>
+          </div>
+          <div id="levels" class="levels" aria-label="Уровень"></div>
+          <div class="filters card-filters">
+            <label><span data-text="partOfSpeech">Часть речи</span><select id="part"></select></label>
+            <label><span data-text="topic">Тема</span><select id="topic"></select></label>
+            <label><span data-text="studyMode">Режим</span><select id="mode"></select></label>
+          </div>
+          <div class="card-counters">
+            <span id="card-index"></span>
+            <div class="card-steps">
+              <button id="prev" type="button" class="icon-button" aria-label="Предыдущая карточка">←</button>
+              <button id="next" type="button" class="icon-button" aria-label="Следующая карточка">→</button>
+            </div>
+          </div>
+          <div id="flashcard"></div>
+          <div id="mark-buttons" class="mark-buttons" hidden>
+            <button type="button" id="review" class="button button-outline"><span aria-hidden="true">↻</span> <span data-text="review">Не знаю</span></button>
+            <button type="button" id="known" class="button button-primary"><span aria-hidden="true">✓</span> <span data-text="known">Знаю</span></button>
+          </div>
+          <div id="card-details"></div>
+        </div>
+        <aside class="study-aside">
+          <section class="panel progress-panel" aria-labelledby="progress-title">
+            <h2 id="progress-title" data-text="progressTitle">Мой прогресс</h2>
+            <div id="progress"></div>
+          </section>
+          <section class="panel lexicon-panel" aria-labelledby="vocabulary-title">
+            <h2 id="vocabulary-title" data-text="vocabularyTitle">Словарь</h2>
+            <p id="lexicon-summary"></p>
+            <a class="text-link" href="./greek-exam-vocabulary.xlsx" download><span data-text="download">Скачать Excel</span> <span aria-hidden="true">↓</span></a>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <section class="view" id="phrases" hidden aria-labelledby="phrases-title">
+      <div class="page-title"><h1 id="phrases-title" data-text="phrases">Фразы</h1><p data-text="phrasesSubtitle">Готовые формулы для писем, объявлений и разговора.</p></div>
+      <div class="filters phrase-filters">
+        <label><span data-text="search">Поиск</span><input id="phrase-search" type="search" autocomplete="off"></label>
+        <label><span data-text="situation">Ситуация</span><select id="phrase-group"></select></label>
+        <label><span data-text="level">Уровень</span><select id="phrase-level"></select></label>
+        <label><span data-text="register">Регистр</span><select id="phrase-register"></select></label>
+      </div>
+      <p class="result-count" id="phrase-count" aria-live="polite"></p>
+      <div class="phrase-list" id="phrase-list"></div>
+    </section>
+    <section class="view" id="practice" hidden aria-labelledby="practice-title">
+      <div class="page-title"><h1 id="practice-title" data-text="practice">Практика</h1><p data-text="practiceSubtitle">Тренируйтесь на авторских заданиях в экзаменационных форматах.</p></div>
+      <div class="filters practice-filters">
+        <label><span data-text="level">Уровень</span><select id="practice-level"></select></label>
+        <label><span data-text="skill">Навык</span><select id="practice-skill"></select></label>
+      </div>
+      <div id="practice-list" class="practice-list"></div>
+      <details class="panel topic-panel">
+        <summary data-text="frequentTopics">Темы в прошлых заданиях</summary>
+        <p data-text="topicNote">Индекс по словарю: сколько вариантов содержат несколько слов темы.</p>
+        <div id="topic-counts"></div>
+      </details>
+    </section>
+    <section class="view" id="settings" hidden aria-labelledby="settings-title">
+      <div class="page-title"><h1 id="settings-title" data-text="settings">Настройки</h1></div>
+      <div class="settings-grid">
+        <section class="panel"><h2 data-text="studyTitle">Учить слова</h2>
+          <label><span data-text="interfaceLanguage">Язык интерфейса</span><select id="settings-language"><option value="ru">Русский</option><option value="en">English</option></select></label>
+          <label><span data-text="level">Уровень</span><select id="settings-level"></select></label>
+        </section>
+        <section class="panel"><h2 data-text="progressTitle">Мой прогресс</h2><p data-text="storageNote">Прогресс хранится на этом устройстве. Скачайте резервную копию для переноса.</p>
+          <div class="settings-actions">
+            <button class="button button-outline" id="export" data-text="export">Скачать копию</button>
+            <button class="button button-outline" id="import" data-text="import">Импортировать</button>
+            <input id="backup-file" type="file" accept=".json,application/json" hidden>
+          </div>
+        </section>
+        <section class="panel"><h2 data-text="install">Установка</h2><p data-text="installNote">Откройте меню браузера и выберите установку или добавление на главный экран.</p>
+          <button class="button button-primary" id="install" data-text="install" hidden>Установить</button>
+        </section>
+        <section class="panel"><h2 data-text="sources">Источники</h2><p id="coverage-summary"></p>
+          <a class="text-link" href="./method.html" data-text="method">Методика и источники</a>
+        </section>
+      </div>
+    </section>
+    <p id="message" role="status" class="toast" hidden></p>
+  </main>
+  <footer class="footer"><span>Greek exam · A2 / B1</span><a href="./method.html" data-text="method">Методика и источники</a></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

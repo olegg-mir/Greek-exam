@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greek exam · Method / Методика</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="method">
+  <a class="text-link" href="./">← Greek exam</a>
+  <h1>Методика</h1>
+  <p>Списки A2 и B1 предназначены для подготовки к языковому экзамену при натурализации на Кипре. Уровень в карточке показывает список, куда попало слово. Ранг зависит от доступного корпуса и не является официальной оценкой сложности леммы.</p>
+  <h2>Корпус</h2>
+  <p>Для подсчёта использованы четыре комплекта реальных экзаменов ΚΕΓ 2015–2018 на каждый уровень, два комплекта образцов ΚΕΓ на каждый уровень, четыре локальных сценария аудирования и два исторических комплекта A2 кипрской службы экзаменов. Полные прошлые задания Университета Кипра в доступных источниках не подтвердились. Его опубликованная структура A2/B1 использована при выборе типов учебных заданий. Аудирование представлено листами заданий и доступными письменными сценариями образцов. Оригинальные записи прошлых лет не транскрибировались.</p>
+  <p>Из PDF извлечён текст, сканы распознаны греческим Tesseract. Исключены обложки, часть общих инструкций, файлы с ключами и известные сборники, повторяющие отдельные файлы. Нормализованные одинаковые фрагменты на одном уровне считаются один раз. Варианты разбиты по навыкам. Источники и пропуски OCR перечислены в Excel и в <a class="text-link" href="./data/coverage.json">данных о покрытии</a>.</p>
+  <h2>Частоты и формы</h2>
+  <p>Токены приведены к словарным формам с помощью греческой модели spaCy и открытых словарей. Приоритет в рейтинге имеют число прошлых вариантов ΚΕΓ, число официальных образцов и общее число вхождений, в указанном порядке. Исторический кипрский A2 показан отдельно, а KLIK используется как ориентир уровня. Одинаковое написание с разными частями речи может иметь две карточки. Возможны ошибки OCR, лемматизации и выбора значения из словаря.</p>
+  <p>Формы собраны из словарных парадигм. Будущее время, формы с να и составные времена дополнены там, где известна основа. Пустые формы могут быть неприменимыми или отсутствовать в источнике. Для некоторых слов приведён пример со словарной формой. Переводы снабжены отметкой, когда для значения использовался Argos Translate. Примеры и машинные переводы проверены выборочно.</p>
+  <p>Каталог фраз включает устойчивые выражения и авторские шаблоны. Частота указана для полного совпадения выражения в нормализованном тексте. Темы в практике оцениваются по тематическим меткам частотного словаря. Такая оценка служит ориентиром для выбора упражнений.</p>
+  <h2 lang="en">Method and coverage</h2>
+  <div lang="en">
+    <p>The vocabulary is ranked separately for A2 and B1 using four past KEG papers per level, two sets of KEG samples per level and the available sample listening scripts. Two historical Cyprus A2 sets are shown separately. University of Cyprus exam specifications inform the practice section; verified full past University of Cyprus papers were unavailable in the examined sources. Original historical listening recordings were not transcribed.</p>
+    <p>Rank is ordered by the number of KEG past papers, the number of official samples and then token count. OCR, lemmatisation and sense selection can introduce errors. Inflections are included where found or supported by the available stems. For some words the example uses the dictionary form in quotation marks. Translations were spot-checked, and machine-assisted headword translations carry a label.</p>
+    <p>Audio is synthetic standard Modern Greek. Cards and examples can be used offline after installation completes. Audio files are cached as they are played. Progress and the chosen interface language stay on the device unless you export a backup.</p>
+  </div>
+  <h2>Источники / Sources</h2>
+  <ul>
+    <li><a href="https://www.gov.cy/moi/en/documents/acquisition-of-cypriot-citizenship-by-naturalization-due-to-years-of-residence-form-m127/">Ministry of Interior · M127</a></li>
+    <li><a href="https://www.greek-language.gr/certification/node/129.html">Κέντρο Ελληνικής Γλώσσας · archived papers</a> and <a href="https://www.greek-language.gr/certification/node/131.html">official samples</a></li>
+    <li><a href="https://www.ucy.ac.cy/mogr/certification-exams/general-information/">University of Cyprus · School of Modern Greek</a></li>
+    <li><a href="https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/rimatiko/general.html">Λεξικό της κοινής νεοελληνικής · verb system</a></li>
+    <li><a href="https://kaikki.org/dictionary/Greek/">English Wiktionary via Kaikki</a> / <a href="https://kaikki.org/elwiktionary/">Greek Wiktionary via Kaikki</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Extracted forms and glosses were filtered, formatted and combined with original translations and examples. Entries may be located by their Greek headword in <a href="https://en.wiktionary.org/wiki/Category:Greek_lemmas">Wiktionary</a> and <a href="https://el.wiktionary.org/">Βικιλεξικό</a>.</li>
+    <li><a href="https://github.com/argosopentech/argos-translate">Argos Translate</a> · offline bilingual translation</li>
+    <li><a href="https://huggingface.co/rhasspy/piper-voices/blob/main/el/el_GR/rapunzelina/low/MODEL_CARD">Piper · Greek el_GR rapunzelina</a> · synthetic speech</li>
+  </ul>
+</main>
+</body>
+</html>
