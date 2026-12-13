@@ -1,4 +1,5 @@
 import {label, levelOptions, personLabels, themeIds} from "./labels.js";
+import {audioCatalog, audioClip, downloadAudio, downloadedAudioCount} from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
 const storageKey = "greek-exam-v1:" + new URL("./", location.href).pathname;
@@ -11,9 +12,9 @@ const t = (id) => label(state.language, id);
 const fmt = (n) => n.toLocaleString(state.language);
 const tr = (value) => value?.[state.language] || value?.en || "";
 const other = () => state.language === "ru" ? "en" : "ru";
-let words = [], phrases = [], practice = [], coverage = [], audio = {};
+let words = [], phrases = [], practice = [], coverage = [], audio;
 let ordered = [], active, expanded = false, installPrompt, audioContext, playing, timer, audioRequest = 0;
-const sounds = new Map();
+let audioDownloadActive = false;
 let hasLoaded = false;
 
 function readState() {
@@ -97,12 +98,14 @@ function updateOptions() {
 }
 
 function openPage() {
+  stopSpeech();
   const current = pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : "cards";
   for (const page of pages) $(page).hidden = page !== current;
   for (const link of document.querySelectorAll("[data-page]")) {
     if (link.dataset.page === current) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  if (current === "settings") void refreshOfflineAudio();
 }
 
 function inLevel(word, level) {
@@ -134,33 +137,30 @@ function soundButton(item, speaking) {
   return button;
 }
 
-async function speak(id, fallback) {
-  const request = ++audioRequest;
+function stopSpeech() {
+  audioRequest++;
   if (playing) {
     playing.stop();
     playing = undefined;
   }
   globalThis.speechSynthesis?.cancel();
+  return audioRequest;
+}
+
+async function speak(id, fallback) {
+  const request = stopSpeech();
   try {
-    const clip = audio[id];
-    if (!clip) throw new Error("No bundled clip");
-    const [file, start, duration] = clip;
     audioContext ??= new (globalThis.AudioContext || globalThis.webkitAudioContext)();
     await audioContext.resume();
-    let buffer = sounds.get(file);
-    if (!buffer) {
-      buffer = get("./audio/" + file, "arrayBuffer").then((bytes) => audioContext.decodeAudioData(bytes));
-      sounds.set(file, buffer);
-      buffer.catch(() => { sounds.delete(file); });
-    }
-    const decoded = await buffer;
+    const bytes = await audioClip(audio, id, fallback);
+    const decoded = await audioContext.decodeAudioData(bytes);
     if (request !== audioRequest) return;
     const source = audioContext.createBufferSource();
     source.buffer = decoded;
     source.connect(audioContext.destination);
-    playing = source;
     source.onended = () => { if (playing === source) playing = undefined; };
-    source.start(0, start, duration);
+    source.start(0);
+    playing = source;
   } catch {
     if (request !== audioRequest) return;
     const synth = globalThis.speechSynthesis;
@@ -343,6 +343,7 @@ function appendForms(target, forms) {
 }
 
 function changeCards(direction) {
+  stopSpeech();
   expanded = false;
   renderStudy(direction);
   save();
@@ -447,6 +448,37 @@ function renderSettings() {
   $("coverage-summary").textContent = state.language === "ru"
     ? fmt(practiceSets) + " комплектов · " + fmt(pages) + " страниц"
     : fmt(practiceSets) + " exam sets · " + fmt(pages) + " pages";
+  void refreshOfflineAudio();
+}
+
+async function refreshOfflineAudio() {
+  if (!audio || audioDownloadActive) return;
+  const total = Object.keys(audio.packs).length;
+  const count = await downloadedAudioCount(audio).catch(() => 0);
+  if (audioDownloadActive) return;
+  $("offline-audio").disabled = count === total;
+  $("offline-audio-status").textContent = count === total ? t("audioOfflineReady") : "";
+}
+
+async function saveOfflineAudio() {
+  if (!audio || audioDownloadActive) return;
+  audioDownloadActive = true;
+  const button = $("offline-audio");
+  button.disabled = true;
+  $("offline-audio-status").textContent = t("audioOfflineDownloading");
+  // The download was started by a user gesture. Persistence may be denied.
+  navigator.storage?.persist?.().catch(() => {});
+  try {
+    await downloadAudio(audio, (count, total) => {
+      $("offline-audio-status").textContent = t("audioOfflineDownloading") + " " + fmt(count) + "/" + fmt(total);
+    });
+    $("offline-audio-status").textContent = t("audioOfflineReady");
+  } catch {
+    $("offline-audio-status").textContent = t("audioOfflineError");
+    button.disabled = false;
+  } finally {
+    audioDownloadActive = false;
+  }
 }
 
 function downloadBackup() {
@@ -485,6 +517,7 @@ async function get(path, type = "json") {
 }
 
 window.addEventListener("hashchange", openPage);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopSpeech(); });
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;
@@ -515,14 +548,16 @@ $("review").addEventListener("click", () => mark("review"));
 $("export").addEventListener("click", downloadBackup);
 $("import").addEventListener("click", () => $("backup-file").click());
 $("backup-file").addEventListener("change", (event) => { void importBackup(event.target.files[0]); });
+$("offline-audio").addEventListener("click", () => { void saveOfflineAudio(); });
 openPage();
 updateLocale();
 try {
-  [words, phrases, practice, coverage] = await Promise.all(["words", "phrases", "practice", "coverage"]
-    .map((name) => get("./data/" + name + ".json")));
+  [words, phrases, practice, coverage, audio] = await Promise.all([
+    ...["words", "phrases", "practice", "coverage"].map((name) => get("./data/" + name + ".json")),
+    audioCatalog().catch(() => undefined),
+  ]);
   hasLoaded = true;
   updateLocale();
-  get("./data/audio.json").then((clips) => { audio = clips; }).catch(() => {});
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("Offline installation:", error));
   }
