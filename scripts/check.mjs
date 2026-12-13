@@ -40,13 +40,32 @@ for (const level of ["A2", "B1"]) {
 }
 assert.equal(new Set(words.map((w) => w.id)).size, words.length);
 const traced = new Set(coverage.map((file) => file.variant));
-assert.equal(new Set(phrases.map((phrase) => phrase.id)).size, 116);
+assert.equal(new Set(phrases.map((phrase) => phrase.id)).size, phrases.length);
+assert(phrases.length >= 160);
 for (const {id, example} of phrases) {
   assert.match(example.el, /\p{Script=Greek}/u, id);
   assert.match(example.ru, /[а-яё]/i, id);
   assert.match(example.en, /[a-z]/i, id);
 }
-for (const item of practice) assert.match(item.ru, /[а-яё]/i, item.id);
+assert.equal(new Set(practice.map((item) => item.id)).size, practice.length);
+for (const item of practice) {
+  assert.match(item.ru, /[а-яё]/i, item.id);
+  assert.match(item.model, /\p{Script=Greek}/u, item.id);
+  if (item.source) {
+    assert(item.source.startsWith("KEG-" + item.level + "-"));
+    assert(coverage.some((file) => file.variant === item.source && file.skill === item.skill && file.kind === "exam"));
+  }
+}
+for (const level of ["A2", "B1"]) {
+  for (const skill of ["writing", "speaking"]) {
+    assert(practice.filter((item) => item.level === level && item.skill === skill && item.source).length >= 4);
+    assert(practice.some((item) => item.level === level && item.skill === skill && !item.source));
+  }
+}
+const bakery = words.find((word) => word.el === "υπάρχω").example;
+assert.match(bakery.ru, /пекарней/u);
+assert.match(bakery.en, /next to the bakery/u);
+assert(!words.some((word) => word.example.type === "pattern"));
 for (const word of words) {
   assert.match(word.en, /[a-z]/i, word.el + " English");
   assert.match(word.ru, /[а-яё]/i, word.el + " Russian");
@@ -73,6 +92,11 @@ try {
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   assert.equal(await page.locator(".levels button[aria-pressed=true]").innerText(), "A2");
   const firstWord = await page.locator(".headword").innerText();
+  assert.equal(await page.locator("#cards a[download]").count(), 0);
+  const card = await page.locator(".flash-action").boundingBox();
+  const word = await page.locator(".headword").boundingBox();
+  assert(Math.abs(word.y + word.height / 2 - (card.y + card.height / 2)) <= 3);
+  assert.equal(await page.locator(".headword").evaluate((element) => getComputedStyle(element).textAlign), "center");
   await page.locator(".flash-action").click();
   assert(await page.locator(".translation").isVisible());
   await page.locator(".form-section summary").first().click();
@@ -108,8 +132,17 @@ try {
   assert.equal(await translation.getAttribute("open"), null);
   await translation.getByText("Russian translation", {exact: true}).click();
   assert.match(await translation.locator("p[lang=ru]").innerText(), /удостоверение личности/u);
+  await page.locator("#practice-level").selectOption("B1");
+  await page.locator("#practice-skill").selectOption("speaking");
+  assert.equal(await page.getByText("Adapted from KEG 2015", {exact: true}).count(), 1);
+  assert(await page.getByText("Generated", {exact: true}).count());
+  const model = page.locator(".exercise-answer").last();
+  assert.equal(await model.getAttribute("open"), null);
+  await model.getByText("Model answer and self-check", {exact: true}).click();
+  assert(await model.locator("p[lang=el]").isVisible());
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.getByRole("link", {name: "Settings", exact: true}).click();
+  assert(await page.locator("#settings a[download]").isVisible());
   await page.locator("#settings-theme").selectOption("light");
   assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
   assert.equal(await page.locator("#offline-audio").count(), 0);
@@ -138,6 +171,7 @@ try {
   await large.goto(address);
   await large.locator(".flash-action").waitFor();
   assert(await large.locator(".progress-panel").isVisible());
+  await large.locator('a[href="#settings"]').click();
   assert(await large.getByRole("link", {name: "Скачать Excel"}).isVisible());
   await large.screenshot({path: ".cache/desktop-check.png"});
   await desktop.close();

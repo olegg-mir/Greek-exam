@@ -83,14 +83,14 @@ select, input[type="search"] { height: 43px; width: 100%; padding: 0 .68rem; bor
 .flash { min-height: 261px; border-radius: 22px; background: var(--flash); color: white; position: relative; overflow: hidden; box-shadow: 0 10px 24px #17294516; }
 .flash::before, .flash::after { position: absolute; content: ""; pointer-events: none; right: -125px; top: -204px; width: 410px; height: 410px; border: 1px solid #ffffff20; border-radius: 48%; transform: rotate(38deg); }
 .flash::after { right: -92px; top: -229px; width: 465px; height: 465px; }
-.flash-action { display: flex; flex-direction: column; align-items: start; justify-content: end; position: relative; z-index: 1; width: 100%; min-height: inherit; padding: 26px 26px 25px; border: 0; background: transparent; color: inherit; text-align: left; }
+.flash-action { display: grid; grid-template-rows: minmax(2.8rem, 1fr) auto minmax(2.8rem, 1fr); align-content: stretch; position: relative; z-index: 1; width: 100%; min-height: inherit; padding: 20px; border: 0; background: transparent; color: inherit; text-align: center; }
 .flash-action:focus-visible { outline-offset: -5px; }
-.flash-meta { margin-bottom: auto; display: flex; align-items: center; gap: 10px; }
+.flash-meta { align-self: start; justify-self: start; display: flex; align-items: center; gap: 10px; }
 .flash-meta .badge { background: #e1ecff; color: #132d54; }
 .flash-part { color: #dae3ef; font-size: .85rem; }
 .greek { font-family: Georgia, "Noto Serif", serif; letter-spacing: -.025em; overflow-wrap: anywhere; }
-.headword { font-size: clamp(2.25rem, 6vw, 4.55rem); line-height: 1.08; margin: 27px 0 12px; }
-.flash-hint { color: #d3def0; font-size: .94rem; }
+.headword { min-width: 0; font-size: clamp(2.65rem, 8vw, 5.3rem); line-height: 1.1; }
+.flash-hint { align-self: end; color: #d3def0; font-size: .94rem; }
 .mark-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 13px; }
 .button { min-height: 46px; border-radius: 10px; padding: .62rem 1rem; text-decoration: none; font-weight: 660; text-align: center; display: inline-flex; justify-content: center; align-items: center; gap: .5rem; }
 .button-outline { border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
@@ -125,6 +125,7 @@ select, input[type="search"] { height: 43px; width: 100%; padding: 0 .68rem; bor
 .phrase-list, .practice-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .phrase-item, .exercise { display: grid; align-content: start; gap: 9px; }
 .item-meta { display: flex; align-items: center; gap: 8px; }
+.exercise .item-meta { flex-wrap: wrap; }
 .phrase-item h2 { font-size: 1.35rem; }
 .phrase-item p, .exercise p { margin-top: 0; }
 .phrase-example, .exercise details { border-top: 1px solid var(--border); padding-top: 9px; }
@@ -133,6 +134,8 @@ select, input[type="search"] { height: 43px; width: 100%; padding: 0 .68rem; bor
 .secondary-translation { font-size: .86rem; }
 .exercise .greek, .exercise-translation p { white-space: pre-line; }
 .exercise .greek { font-size: 1.18rem; }
+.exercise-answer .greek { margin-top: 9px; }
+.exercise-answer .hint { margin-top: 11px; }
 .exercise ul, .topic-panel ul { margin: 5px 0 0; padding-left: 22px; }
 .topic-panel { margin-top: 14px; }
 .topic-panel #topic-counts { margin-top: 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }

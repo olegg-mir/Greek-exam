@@ -127,7 +127,7 @@ worksheet("Фразы", "Фразы для писем, объявлений и �
       phrase.example.el, phrase.example.ru, phrase.example.en, phrase.id];
   }), 46);
 
-worksheet("Примеры", "Примеры на греческом с переводами", "Для примеров по шаблону и авторских фраз перевод проверялся выборочно.",
+worksheet("Примеры", "Примеры на греческом с переводами", "Контекстные примеры и примеры со словарной формой в кавычках.",
   "GreekExamples", ["Лемма", "Греческий пример", "Русский перевод", "English translation", "Тип", "ID"],
   [23, 59, 61, 58, 25, 21], ordered.map((word) => [nominal(word), word.example.el, word.example.ru, word.example.en,
     ({authored: "Авторский", pattern: "По шаблону", citation: "Со словарной формой"})[word.example.type], word.id]), 34);

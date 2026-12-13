@@ -85,6 +85,9 @@ def main():
         example = phrases_by_id[row[-1]]["example"]
         assert row[:3] == (example["el"], example["ru"], example["en"])
     assert file["Примеры"].max_row == 5 + len(data)
+    for row in file["Примеры"].iter_rows(min_row=6, min_col=3, max_col=7, values_only=True):
+        example = data[row[-1]]["example"]
+        assert row[:3] == (example["el"], example["ru"], example["en"])
     assert all(sheet.freeze_panes == "A6" and sheet.tables for sheet in file)
     sources = {c.coordinate: c.value for c in file["Источники"]["L"] if isinstance(c.value, str) and
                re.match(r"https://", c.value)}

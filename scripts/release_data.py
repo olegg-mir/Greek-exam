@@ -16,155 +16,66 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache"
 SITE = ROOT / "docs" / "data"
 
-EXAMPLES = {
-    "είμαι": "Είμαι στην Πάφο για δουλειά αυτή την εβδομάδα.",
-    "έχω": "Έχω ραντεβού στις εννέα το πρωί.",
-    "κάνω": "Κάνω τα ψώνια μου μετά τη δουλειά.",
-    "πηγαίνω": "Πηγαίνω στη δουλειά με το λεωφορείο.",
-    "πάω": "Θα πάω στο φαρμακείο πριν κλείσει.",
-    "βλέπω": "Από το μπαλκόνι βλέπω τη θάλασσα.",
-    "λέω": "Του λέω κάθε φορά την αλήθεια.",
-    "μιλάω": "Μιλάω ελληνικά με τους συναδέλφους μου.",
-    "μιλώ": "Μιλώ με τους γείτονές μου κάθε απόγευμα.",
-    "μαθαίνω": "Μαθαίνω ελληνικά για να επικοινωνώ πιο εύκολα.",
-    "θέλω": "Θέλω να μάθω πότε ξεκινούν τα μαθήματα.",
-    "παίρνω": "Παίρνω το λεωφορείο από την κεντρική πλατεία.",
-    "βρίσκω": "Δεν βρίσκω το κλειδί του διαμερίσματος.",
-    "γράφω": "Γράφω ένα μήνυμα για να επιβεβαιώσω το ραντεβού.",
-    "διαβάζω": "Διαβάζω την ανακοίνωση στον πίνακα.",
-    "μένω": "Μένω κοντά στο κέντρο της Λευκωσίας.",
-    "μπαίνω": "Μπαίνω στο γραφείο λίγο πριν από τις οκτώ.",
-    "φεύγω": "Φεύγω από το σπίτι στις επτά κάθε πρωί.",
-    "ακούω": "Ακούω τις οδηγίες πριν απαντήσω.",
-    "δίνω": "Δίνω τα στοιχεία μου στην υπάλληλο.",
-    "περιμένω": "Περιμένω το λεωφορείο μπροστά στο σχολείο.",
-    "ζητώ": "Ζητώ πληροφορίες για το πρόγραμμα των μαθημάτων.",
-    "ζητάω": "Ζητάω από την υπάλληλο μια απόδειξη.",
-    "απαντώ": "Απαντώ στην επιστολή σήμερα το απόγευμα.",
-    "απαντάω": "Απαντάω στο μήνυμά σου τώρα.",
-    "πληρώνω": "Πληρώνω το ενοίκιο στην αρχή του μήνα.",
-    "χρειάζομαι": "Χρειάζομαι ένα αντίγραφο της αίτησης.",
-    "μπορώ": "Μπορώ να σας τηλεφωνήσω αύριο;",
-    "πρέπει": "Πρέπει να φέρετε μαζί σας την ταυτότητά σας.",
-    "έρχομαι": "Έρχομαι στο γραφείο σε δέκα λεπτά.",
-    "γίνομαι": "Τι ώρα γίνεται η συνάντηση;",
-    "αγοράζω": "Αγοράζω τα εισιτήρια από το διαδίκτυο.",
-    "κλείνω": "Κλείνω ραντεβού για την ερχόμενη Τρίτη.",
-    "ανοίγω": "Ανοίγω το παράθυρο όταν κάνει ζέστη.",
-    "ενημερώνω": "Σας ενημερώνω ότι η εκδήλωση θα αρχίσει αργότερα.",
-    "συμφωνώ": "Συμφωνώ με την πρότασή σου για τη συνάντηση.",
-    "εύχομαι": "Εύχομαι να πετύχεις στις εξετάσεις.",
-    "υπάρχω": "Υπάρχει ένα φαρμακείο δίπλα στον φούρνο.",
-    "μπορεί": "Μπορεί να βρέξει το απόγευμα.",
-    "πού": "Πού βρίσκεται η στάση του λεωφορείου;",
-    "που": "Αυτή είναι η φίλη που μένει στη Λάρνακα.",
-    "πώς": "Πώς μπορώ να υποβάλω την αίτηση;",
-    "πως": "Μου είπε πως θα αργήσει λίγο.",
-    "να": "Θέλω να αλλάξω την ώρα του ραντεβού.",
-    "θα": "Θα σας στείλουμε την απάντηση με ηλεκτρονικό ταχυδρομείο.",
-    "για": "Αγόρασα ένα βιβλίο για την αδελφή μου.",
-    "από": "Το λεωφορείο έρχεται από τη Λάρνακα.",
-    "σε": "Το μάθημα αρχίζει σε δέκα λεπτά.",
-    "με": "Γύρισα σπίτι με τα πόδια.",
-    "και": "Θα φέρω καφέ και σάντουιτς.",
-    "ή": "Θα έρθετε τη Δευτέρα ή την Τρίτη;",
-    "όταν": "Τηλεφώνησέ μου όταν φτάσεις.",
-    "αν": "Αν βρέξει, η γιορτή θα γίνει μέσα.",
-    "ότι": "Η ανακοίνωση λέει ότι το μουσείο κλείνει στις έξι.",
-    "δεν": "Το κατάστημα δεν ανοίγει την Κυριακή.",
-    "μην": "Μην ξεχάσεις να πάρεις την ταυτότητά σου.",
-    "πολύ": "Η υπάλληλος ήταν πολύ ευγενική.",
-    "λίγο": "Μπορείτε να μιλήσετε λίγο πιο αργά;",
-    "σπίτι": "Το σπίτι μας είναι δίπλα σε μια μικρή πλατεία.",
-    "μέρα": "Ήταν μια ζεστή μέρα του Ιουλίου.",
-    "ημέρα": "Η πρώτη ημέρα των μαθημάτων είναι τη Δευτέρα.",
-    "δουλειά": "Μετά τη δουλειά θα περάσω από το σούπερ μάρκετ.",
-    "εργασία": "Η αγγελία αφορά εργασία μερικής απασχόλησης.",
-    "αίτηση": "Κατέθεσα την αίτηση πριν από την προθεσμία.",
-    "κόσμος": "Στη συναυλία είχε πολύ κόσμο.",
-    "νερό": "Θα ήθελα ένα ποτήρι νερό, παρακαλώ.",
-    "παιδί": "Το παιδί μιλάει ελληνικά στο σχολείο.",
-    "χρόνος": "Δεν έχω αρκετό χρόνο για να τελειώσω την επιστολή.",
-    "λόγος": "Ο λόγος της καθυστέρησης ήταν η κίνηση.",
-    "ώρα": "Τι ώρα ξεκινά ο αγώνας;",
-    "μέρος": "Βρήκα ένα ήσυχο μέρος για να διαβάσω.",
-    "τρόπος": "Υπάρχει πιο εύκολος τρόπος να φτάσουμε εκεί;",
-    "θέμα": "Το θέμα της έκθεσης είναι η προστασία του περιβάλλοντος.",
-    "φίλος": "Ένας φίλος μου έρχεται το Σάββατο από την Πάφο.",
-    "πόλη": "Η πόλη έχει ποδηλατόδρομους κατά μήκος της παραλίας.",
-    "χώρα": "Θέλω να γνωρίσω καλύτερα τη χώρα όπου ζω.",
-    "επιστολή": "Έστειλα την επιστολή στη διεύθυνση που μου δώσατε.",
-    "διαμέρισμα": "Το διαμέρισμα έχει δύο υπνοδωμάτια και μπαλκόνι.",
-    "εισιτήριο": "Αγόρασα εισιτήριο με επιστροφή.",
-    "περιβάλλον": "Χρησιμοποιώ λιγότερο πλαστικό για να προστατεύσω το περιβάλλον.",
-    "πληροφορία": "Μπορείτε να επιβεβαιώσετε αυτή την πληροφορία;",
-    "τηλέφωνο": "Σημείωσα το τηλέφωνο του ιατρείου.",
-    "συνάντηση": "Η συνάντηση μεταφέρθηκε για την Παρασκευή.",
-    "ανακοίνωση": "Διάβασε την ανακοίνωση στην ιστοσελίδα του δήμου.",
-    "αγγελία": "Είδα μια αγγελία για ένα μικρό διαμέρισμα.",
-    "ραντεβού": "Έκλεισα ραντεβού με τον γιατρό για αύριο.",
-    "εκδρομή": "Το σχολείο οργανώνει εκδρομή στο βουνό.",
-    "μεγάλος": "Το μπαλκόνι είναι αρκετά μεγάλο για ένα τραπέζι.",
-    "μικρός": "Ψάχνουμε ένα μικρό διαμέρισμα κοντά στο κέντρο.",
-    "καλός": "Ήταν μια καλή ευκαιρία να εξασκήσω τα ελληνικά μου.",
-    "δύσκολος": "Η τελευταία ερώτηση ήταν δύσκολη.",
-    "εύκολος": "Η εγγραφή είναι εύκολη και γίνεται ηλεκτρονικά.",
-}
-
-NOUN_CONTEXT = {
-    "education": ("Στο μάθημα μιλήσαμε για {acc}.", "Σημείωσα {acc} στο τετράδιό μου."),
-    "work": ("Στη δουλειά συζητήσαμε για {acc}.", "Έστειλα ένα μήνυμα σχετικά με {acc}."),
-    "travel": ("Πριν φύγουμε, ρώτησα για {acc}.", "Βρήκα πληροφορίες για {acc} στον οδηγό."),
-    "food": ("Στο κατάστημα ρώτησα για {acc}.", "Στο μενού αναφέρεται {nom}."),
-    "health": ("Ρώτησα τον γιατρό για {acc}.", "Η νοσοκόμα εξήγησε τι ισχύει για {acc}."),
-    "home": ("Ρώτησα τον ιδιοκτήτη για {acc}.", "Στην αγγελία γίνεται λόγος για {acc}."),
-    "people": ("Στη συζήτηση μιλήσαμε για {acc}.", "Ρώτησα τη φίλη μου για {acc}."),
-    "city": ("Στον δήμο ζήτησα πληροφορίες για {acc}.", "Η ανακοίνωση αναφέρεται σε κάτι σχετικό με {acc}."),
-    "environment": ("Στη συζήτηση αναφέρθηκε {nom}.", "Διάβασα ένα άρθρο για {acc}."),
-    "culture": ("Στον οδηγό διάβασα για {acc}.", "Μιλήσαμε αρκετά για {acc}."),
-    "communication": ("Ρώτησα σχετικά με {acc}.", "Στην επιστολή αναφέρεται {nom}."),
-    "time": ("Η ανακοίνωση αναφέρεται σε κάτι σχετικό με {acc}.", "Στο πρόγραμμα αναφέρεται {nom}."),
-    "general": ("Ζήτησα περισσότερες πληροφορίες για {acc}.", "Συζητήσαμε για {acc}."),
-}
-PERSONAL = re.compile(r"(male|female|person|someone|man\b|woman|people|human|customer|worker|[ -]er\b)")
+def editorial_rows(filename):
+    rows = {}
+    for line in (ROOT / "scripts" / filename).read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        key, *values = line.split("|")
+        if key in rows or not all(values):
+            raise ValueError(f"{filename}: duplicate or incomplete record for {key!r}")
+        rows[key] = values
+    return rows
 
 
-def example(word):
-    head, pos = word["el"], word["pos"]
-    if head in EXAMPLES:
-        return EXAMPLES[head], "authored"
-    if pos in {"noun", "name", "proper-noun"}:
-        forms = {group[3]: group[-1] for group in word["forms"] if group[0] == "declension" and not group[1]}
-        nom = next((f for f in forms.get("nominative", []) if f), None)
-        acc = next((f for f in forms.get("accusative", []) if f), None)
-        if nom and acc:
-            choices = NOUN_CONTEXT[word["topic"]]
-            i = int(word["id"][-2:], 16) % len(choices)
-            return choices[i].format(nom=nom, acc=acc), "pattern"
-    if pos == "adj":
-        for kind, degree, gender, case, forms in word["forms"]:
-            if kind == "declension" and not degree and gender == "neuter" and case == "nominative" and forms[0]:
-                adj = forms[0].removeprefix("το ")
-                noun = "αποτέλεσμα" if not PERSONAL.search(word["en"]) else "παιδί"
-                if int(word["id"][-2:], 16) % 2:
-                    return f"Το {noun} φαινόταν {adj}.", "pattern"
-                return f"Το {noun} ήταν {adj}.", "pattern"
-    if pos == "verb":
-        for kind, voice, tense, _, forms in word["forms"]:
-            if kind == "verb" and tense == "aorist" and forms[0]:
-                english = word["en"].lower()
-                if re.search(r"say|speak|whisper|shout|ask|reply|mention|explain|inform", english):
-                    return f"{forms[0].capitalize()} σχετικά με το περιστατικό.", "pattern"
-                if re.search(r"arrive|walk|swim|run|leave|wake|sleep|laugh|cry|fall|return|sit|stand", english):
-                    return f"{forms[0].capitalize()} νωρίς το πρωί.", "pattern"
-                if re.search(r"buy|read|choose|find|sell|give|bring|take|keep|carry|accept|collect", english):
-                    return f"{forms[0].capitalize()} αυτό που μου ζήτησαν.", "pattern"
-        for kind, voice, tense, _, forms in word["forms"]:
-            if kind == "verb" and tense == "subjSimple" and forms[0]:
-                return f"Αύριο θα προσπαθήσω {forms[0]}.", "pattern"
-    # The contextual teaching sentence is explicitly marked as a citation-form example.
-    # It remains grammatical for indeclinable words or entries whose forms are incomplete.
-    return f"Στο κείμενο συναντάμε τη λέξη «{head}».", "citation"
+def clean_machine_gloss(text):
+    """Remove repeated list items while preserving glosses with parenthesised qualifiers."""
+    seen = set()
+    groups = []
+    for group in re.split(r";(?![^()]*\))", text):
+        senses = []
+        for gloss in re.split(r",(?![^()]*\))", group):
+            gloss = gloss.strip().rstrip(".")
+            key = gloss.casefold()
+            if key and key not in seen:
+                senses.append(gloss)
+                seen.add(key)
+        if senses:
+            groups.append(", ".join(senses))
+    return "; ".join(groups) or text
+
+
+def review_words(words):
+    examples = editorial_rows("word_examples.tsv")
+    glosses = editorial_rows("word_glosses.tsv")
+    example_count = gloss_count = clean_count = 0
+    for word in words:
+        lemma = word["el"]
+        key = f"{lemma}:{word['pos']}"
+        gloss = glosses.get(key, glosses.get(lemma))
+        if gloss:
+            word["ru"], word["en"] = gloss
+            word["translation"] = "editorial"
+            gloss_count += 1
+        elif word["translation"] == "machine":
+            cleaned = clean_machine_gloss(word["ru"])
+            clean_count += cleaned != word["ru"]
+            word["ru"] = cleaned
+
+        example = examples.get(key, examples.get(lemma))
+        if example:
+            el, ru, en = example
+            word["example"] = dict(el=el, ru=ru, en=en, type="authored")
+            example_count += 1
+        else:
+            word["example"] = dict(
+                el=f"Στο κείμενο συναντάμε τη λέξη «{lemma}».",
+                ru=f"В тексте встречается слово «{lemma}».",
+                en=f"We find the word “{lemma}” in the text.",
+                type="citation",
+            )
+    (SITE / "words.json").write_text(json.dumps(words, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Cards: {len(words)} · Usage examples: {example_count} · Gloss overrides: {gloss_count} · Cleanup: {clean_count}")
 
 
 class Translator:
@@ -222,7 +133,11 @@ def phrases(segments):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phrases-only", action="store_true", help="Update the phrase catalogue without regenerating the words")
+    parser.add_argument("--review-words-only", action="store_true", help="Apply reviewed examples and glosses to the released word list")
     args = parser.parse_args()
+    if args.review_words_only:
+        review_words(json.loads((SITE / "words.json").read_bytes()))
+        return
     SITE.mkdir(parents=True, exist_ok=True)
     segments = json.loads((CACHE / "corpus.json").read_bytes())
     expressions = phrases(segments)
@@ -245,23 +160,9 @@ def main():
     for word, translated in zip(missing, en_ru([w["en"] for w in missing]), strict=True):
         word["ru"] = translated or "—"
         word["translation"] = "machine"
-    print("Translated missing headwords", flush=True)
-    for word in words:
-        el, kind = example(word)
-        word["example"] = dict(el=el, type=kind)
-    ordinary = [w for w in words if w["example"]["type"] != "citation"]
-    en = el_en([w["example"]["el"] for w in ordinary])
-    ru = en_ru(en)
-    for word, english, russian in zip(ordinary, en, ru, strict=True):
-        word["example"].update(en=english, ru=russian)
-    for word in words:
-        if word["example"]["type"] == "citation":
-            word["example"].update(en=f"We find the word “{word['el']}” in the text.",
-                                   ru=f"В тексте встречается слово «{word['el']}».")
-    (SITE / "words.json").write_text(json.dumps(words, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    review_words(words)
     coverage = json.loads((CACHE / "coverage.json").read_bytes())
     (SITE / "coverage.json").write_text(json.dumps(coverage, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print("Source cards", len(words), "phrases", len(expressions), "usage examples", len(ordinary), flush=True)
 
 
 if __name__ == "__main__":

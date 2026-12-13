@@ -195,11 +195,6 @@ function renderStudy(direction) {
     $("flashcard").append(node("p", "panel", t(hasLoaded ? "empty" : "loading")));
   }
   renderProgress(pool);
-  if (words.length) {
-    const a2 = words.filter((w) => w.ranks.A2).length;
-    const b1 = words.filter((w) => w.ranks.B1).length;
-    $("lexicon-summary").textContent = "A2 · " + fmt(a2) + "   /   B1 · " + fmt(b1);
-  }
 }
 
 function renderProgress(pool) {
@@ -370,13 +365,21 @@ function renderPractice() {
     const card = node("article", "panel exercise");
     const meta = node("div", "item-meta");
     meta.append(node("span", "badge", item.level), node("span", "hint", t(item.skill)));
+    if (item.source) {
+      const source = node("a", "text-link hint", t("pastTask") + " " + item.source.slice(-4));
+      source.href = "https://www.greek-language.gr/certification/node/129.html";
+      source.target = "_blank";
+      source.rel = "noopener";
+      meta.append(source);
+    } else meta.append(node("span", "hint", t("generatedTask")));
     const translation = node("details", "exercise-translation");
     translation.append(node("summary", "", t("practiceTranslation")), translationParagraph(item.ru, "ru"));
     card.append(meta, node("h2", "", tr(item.title)), node("p", "", tr(item.task)), greek("p", item.el), translation);
-    const answer = node("details");
+    const answer = node("details", "exercise-answer");
     const list = node("ul");
     list.append(...item.check[state.language].map((text) => node("li", "", text)));
-    answer.append(node("summary", "", t("answer")), list);
+    answer.append(node("summary", "", t("answer")), greek("p", item.model),
+      node("h3", "hint", t("practiceChecklist")), list);
     card.append(answer);
     return card;
   }));
@@ -404,6 +407,11 @@ function renderPractice() {
 }
 
 function renderSettings() {
+  if (words.length) {
+    const a2 = words.filter((w) => w.ranks.A2).length;
+    const b1 = words.filter((w) => w.ranks.B1).length;
+    $("lexicon-summary").textContent = "A2 · " + fmt(a2) + "   /   B1 · " + fmt(b1);
+  }
   const practiceSets = new Set(coverage.map((x) => x.variant)).size;
   const pages = coverage.reduce((sum, x) => sum + x.pages, 0);
   $("coverage-summary").textContent = state.language === "ru"
